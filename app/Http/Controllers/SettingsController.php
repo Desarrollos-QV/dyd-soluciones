@@ -113,9 +113,10 @@ class SettingsController extends Controller
                             'message' => 'Faltan configurar las credenciales de Twilio (Account SID, Auth Token y Teléfono) en los ajustes.'
                         ], 422);
                     }
-                    $clientName  = "Usuario De prueba";
+                    $clientName  = "Usuario de Prueba";
                     $businesName = "DYD Soluciones";
                     $amount      = "2000";
+                    $dueDateDemo = now()->addDays(3)->format('d/m/Y');
                     
                     $contentSid = config('services.twilio.template_reminder_pay',
                                             env('TWILIO_TEMPLATE_REMINDER_PAY'));
@@ -129,7 +130,7 @@ class SettingsController extends Controller
                     $req = $this->notifyUserWhatsappTemplate($phone_test, $contentSid, [
                         '1' => $clientName,
                         '2' => $businesName,
-                        '3' => '$' . number_format((float) str_replace(',', '', $amount), 2).' MXN Monto demo',
+                        '3' => '$' . number_format((float) str_replace(',', '', $amount), 2) . ' (Vence: ' . $dueDateDemo . ' - Modo Prueba)',
                     ]);
                     break;
 

@@ -208,9 +208,9 @@
                                         <strong>Plantilla: reminder_pay</strong><br>
                                         Enviará un mensaje con datos demo:
                                         <ul class="mb-0 pl-3 mt-1">
-                                            <li>Cliente: Usuario De prueba</li>
+                                            <li>Cliente: Usuario de Prueba</li>
                                             <li>Empresa: DYD Soluciones</li>
-                                            <li>Monto: $2,000.00 MXN</li>
+                                            <li>Monto: $2,000.00 (Vence: {{ now()->addDays(3)->format('d/m/Y') }} - Modo Prueba)</li>
                                         </ul>
                                     </div>
                                     <div class="mt-auto pt-2">

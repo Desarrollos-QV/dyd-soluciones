@@ -348,10 +348,15 @@ class CollectionsController extends Controller
                     $contentSid = config('services.twilio.template_reminder_pay',
                                         env('TWILIO_TEMPLATE_REMINDER_PAY'));
 
+                    $amountFormatted = '$' . number_format((float) str_replace(',', '', (string)$amount), 2);
+                    if ($collection->due_date) {
+                        $amountFormatted .= ' (Vence: ' . Carbon::parse($collection->due_date)->format('d/m/Y') . ')';
+                    }
+
                     $this->notifyUserWhatsappTemplate($phoneNumber, $contentSid, [
                         '1' => $clientName,
                         '2' => $businesName,
-                        '3' => '$' . number_format((float) str_replace(',', '', $amount), 2).' MXN',
+                        '3' => $amountFormatted,
                     ]);
                     break;
 

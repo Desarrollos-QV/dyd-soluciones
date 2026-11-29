@@ -120,13 +120,26 @@ class ProcessCollections extends Command
                                 
                                 $contentSid = config('services.twilio.template_reminder_pay', env('TWILIO_TEMPLATE_REMINDER_PAY'));
 
+                                $amountFormatted = '$' . number_format((float) str_replace(',', '', (string)$amount), 2);
+                                if ($unidad->fecha_cobro) {
+                                    $amountFormatted .= ' (Vence: ' . Carbon::parse($unidad->fecha_cobro)->format('d/m/Y') . ')';
+                                }
+
                                 $this->notifyUserWhatsappTemplate($unidad->cliente->numero_contacto, $contentSid, [
                                     '1' => $clientName,
                                     '2' => $businesName,
-                                    '3' => '$' . number_format((float) str_replace(',', '', $amount), 2).' MXN',
+                                    '3' => $amountFormatted,
                                 ]);
                             }else if($settings->recordatorios == 'email'){
-                                // TODO: Implement email sending
+                                if (!empty($unidad->cliente->email)) {
+                                    $this->notifyUserEmail(
+                                        $unidad->cliente->email,
+                                        $unidad->cliente->nombre,
+                                        $unidad->pago_mensual,
+                                        $fechaCobro,
+                                        $settings->mensaje_personalizado
+                                    );
+                                }
                             }
                         } catch (\Exception $e) {
                             Log::error("Error al notificar al cliente {$unidad->cliente_id}: " . $e->getMessage());

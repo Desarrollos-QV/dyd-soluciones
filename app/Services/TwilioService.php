@@ -20,6 +20,28 @@ class TwilioService
         $this->from = $TWILIO_PHONE;
     }
 
+    protected function formatWhatsappNumber($number)
+    {
+        $clean = trim((string)$number);
+        $clean = preg_replace('/^whatsapp:/i', '', $clean);
+        $clean = preg_replace('/[\s\-\(\)]+/', '', $clean);
+        if (!str_starts_with($clean, '+')) {
+            $clean = '+' . $clean;
+        }
+        return 'whatsapp:' . $clean;
+    }
+
+    protected function formatSMSNumber($number)
+    {
+        $clean = trim((string)$number);
+        $clean = preg_replace('/^whatsapp:/i', '', $clean);
+        $clean = preg_replace('/[\s\-\(\)]+/', '', $clean);
+        if (!str_starts_with($clean, '+')) {
+            $clean = '+' . $clean;
+        }
+        return $clean;
+    }
+
     public function sendMessageWhatsapp($destination, $message)
     {
         try{
@@ -30,8 +52,8 @@ class TwilioService
             $response = $client->request('POST', "https://api.twilio.com/2010-04-01/Accounts/{$this->sid}/Messages.json", [
                 'auth' => [$this->sid, $this->token],
                 'form_params' => [
-                    'From' => 'whatsapp:' . $this->from,
-                    'To' => 'whatsapp:' . $destination,
+                    'From' => $this->formatWhatsappNumber($this->from),
+                    'To'   => $this->formatWhatsappNumber($destination),
                     'Body' => $message
                 ],
                 'headers' => [
@@ -63,8 +85,8 @@ class TwilioService
             $response = $client->request('POST', "https://api.twilio.com/2010-04-01/Accounts/{$this->sid}/Messages.json", [
                 'auth'        => [$this->sid, $this->token],
                 'form_params' => [
-                    'From'             => 'whatsapp:' . $this->from,
-                    'To'               => 'whatsapp:' . $destination,
+                    'From'             => $this->formatWhatsappNumber($this->from),
+                    'To'               => $this->formatWhatsappNumber($destination),
                     'ContentSid'       => $contentSid,
                     'ContentVariables' => json_encode($variables),
                 ],
@@ -90,11 +112,9 @@ class TwilioService
             $response = $client->request('POST', "https://api.twilio.com/2010-04-01/Accounts/{$this->sid}/Messages.json", [
                 'auth' => [$this->sid, $this->token],
                 'form_params' => [
-                    'To'               => $destination,
-                    'From'             => $this->from,
-                    'Body'             => $message
-                    // 'ContentSid'       => $contentSid,
-                    // 'ContentVariables' => json_encode($variables),
+                    'To'   => $this->formatSMSNumber($destination),
+                    'From' => $this->formatSMSNumber($this->from),
+                    'Body' => $message
                 ],
                 'headers' => [
                     'Accept' => 'application/json',
