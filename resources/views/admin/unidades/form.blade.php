@@ -331,7 +331,7 @@
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label for="new_sim_type" class="form-label">Tipo</label>
+                    <label for="new_sim_type" class="form-label">Tipo <span class="text-danger">*</span></label>
                     <select id="new_sim_type" class="form-select">
                         <option value="DVR">DVR</option>
                         <option value="GPS">GPS</option>
@@ -341,15 +341,15 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label for="new_sim_company" class="form-label">Compañía</label>
+                    <label for="new_sim_company" class="form-label">Compañía <span class="text-danger">*</span></label>
                     <input type="text" id="new_sim_company" class="form-control">
                 </div>
                 <div class="mb-3">
-                    <label for="new_sim_number" class="form-label">Número SIM (Mín. 10 caracteres)</label>
+                    <label for="new_sim_number" class="form-label">Número SIM (Mín. 10 caracteres) <span class="text-danger">*</span></label>
                     <input type="text" id="new_sim_number" class="form-control">
                 </div>
                 <div class="mb-3">
-                    <label for="new_sim_public" class="form-label">Número Público</label>
+                    <label for="new_sim_public" class="form-label">Número Público <span class="text-danger">*</span></label>
                     <input type="text" id="new_sim_public" class="form-control">
                 </div>
                 <div class="mb-3">
@@ -376,7 +376,7 @@
             <div class="modal-body">
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="new_dev_type" class="form-label">Tipo</label>
+                        <label for="new_dev_type" class="form-label">Tipo <span class="text-danger">*</span></label>
                         <select id="new_dev_type" class="form-select">
                             <option value="DVR">DVR</option>
                             <option value="GPS">GPS</option>
@@ -386,29 +386,29 @@
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="new_dev_name" class="form-label">Dispositivo</label>
+                        <label for="new_dev_name" class="form-label">Dispositivo <span class="text-danger">*</span></label>
                         <input type="text" id="new_dev_name" class="form-control">
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="new_dev_brand" class="form-label">Marca</label>
+                        <label for="new_dev_brand" class="form-label">Marca <span class="text-danger">*</span></label>
                         <input type="text" id="new_dev_brand" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="new_dev_gen" class="form-label">Generación</label>
+                        <label for="new_dev_gen" class="form-label">Generación <span class="text-danger">*</span></label>
                         <input type="text" id="new_dev_gen" class="form-control" value="G1">
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12 mb-3">
-                        <label for="new_dev_imei" class="form-label">IMEI (Para múltiples, separar por coma)</label>
+                        <label for="new_dev_imei" class="form-label">IMEI (Para múltiples, separar por coma) <span class="text-danger">*</span></label>
                         <input type="text" id="new_dev_imei" class="form-control" placeholder="Ej: 861234567890123, 861234567890124">
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="new_dev_warranty" class="form-label">Garantía</label>
+                        <label for="new_dev_warranty" class="form-label">Garantía <span class="text-danger">*</span></label>
                         <input type="date" id="new_dev_warranty" class="form-control" value="{{ date('Y-m-d') }}">
                     </div>
                     <div class="col-md-6 mb-3">
@@ -425,8 +425,8 @@
                         <input type="number" id="new_dev_stock" class="form-control" value="1" readonly>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="new_dev_stock_alert" class="form-label">Stock Mínimo para Alerta</label>
-                        <input type="number" id="new_dev_stock_alert" class="form-control" value="1">
+                        <label for="new_dev_stock_alert" class="form-label">Stock Mínimo para Alerta <span class="text-danger">*</span></label>
+                        <input type="number" id="new_dev_stock_alert" class="form-control" value="1" min="0">
                     </div>
                 </div>
                 <div class="row">
@@ -463,27 +463,27 @@
                 <div class="row">
                     <input type="hidden" id="new_sens_type" value="SENSOR">
                     <div class="col-md-6 mb-3">
-                        <label for="new_sens_name" class="form-label">Sensor / Accesorio</label>
+                        <label for="new_sens_name" class="form-label">Sensor / Accesorio <span class="text-danger">*</span></label>
                         <input type="text" id="new_sens_name" class="form-control" placeholder="Ej: Sensor de Temperatura, Botón de Pánico">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="new_sens_brand" class="form-label">Marca</label>
+                        <label for="new_sens_brand" class="form-label">Marca <span class="text-danger">*</span></label>
                         <input type="text" id="new_sens_brand" class="form-control">
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="new_sens_gen" class="form-label">Generación</label>
+                        <label for="new_sens_gen" class="form-label">Generación <span class="text-danger">*</span></label>
                         <input type="text" id="new_sens_gen" class="form-control" value="G1">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="new_sens_imei" class="form-label">IMEI o Identificador (Para múltiples, separar por coma)</label>
+                        <label for="new_sens_imei" class="form-label">IMEI o Identificador (Para múltiples, separar por coma) <span class="text-danger">*</span></label>
                         <input type="text" id="new_sens_imei" class="form-control" placeholder="Ej: SENS001, SENS002">
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="new_sens_warranty" class="form-label">Garantía</label>
+                        <label for="new_sens_warranty" class="form-label">Garantía <span class="text-danger">*</span></label>
                         <input type="date" id="new_sens_warranty" class="form-control" value="{{ date('Y-m-d') }}">
                     </div>
                     <div class="col-md-6 mb-3">
@@ -500,8 +500,8 @@
                         <input type="number" id="new_sens_stock" class="form-control" value="1" readonly>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="new_sens_stock_alert" class="form-label">Stock Mínimo para Alerta</label>
-                        <input type="number" id="new_sens_stock_alert" class="form-control" value="1">
+                        <label for="new_sens_stock_alert" class="form-label">Stock Mínimo para Alerta <span class="text-danger">*</span></label>
+                        <input type="number" id="new_sens_stock_alert" class="form-control" value="1" min="0">
                     </div>
                 </div>
                 <div class="row">
@@ -546,11 +546,19 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-4 mb-3">
+                        <label for="new_cli_sex" class="form-label">Sexo / Identidad <span class="text-danger">*</span></label>
+                        <select id="new_cli_sex" class="form-select">
+                            <option value="">Seleccionar...</option>
+                            <option value="male">Masculino</option>
+                            <option value="female">Femenino</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
                         <label for="new_cli_telefono" class="form-label">Número de contacto <span class="text-danger">*</span></label>
                         <input type="tel" id="new_cli_telefono" class="form-control">
                     </div>
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-4 mb-3">
                         <label for="new_cli_alterno" class="form-label">Número alterno</label>
                         <input type="tel" id="new_cli_alterno" class="form-control">
                     </div>
@@ -572,6 +580,8 @@
                             <option value="Persona Fisica">Persona Física</option>
                             <option value="Persona Moral">Persona Moral</option>
                             <option value="Gobierno">Gobierno</option>
+                            <option value="Ruta">Ruta</option>
+                            <option value="Particular">Particular</option>
                             <option value="Otro">Otro</option>
                         </select>
                     </div>
@@ -861,13 +871,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const imeisVal = document.getElementById('new_dev_imei').value.trim();
             const warranty = document.getElementById('new_dev_warranty').value;
             const ia = document.getElementById('new_dev_ia').value;
-            const stockAlert = parseInt(document.getElementById('new_dev_stock_alert').value) || 1;
-            const stock = parseInt(document.getElementById('new_dev_stock').value) || 1;
+            const stockAlertRaw = document.getElementById('new_dev_stock_alert').value.trim();
+            const stockAlert = stockAlertRaw === '' ? NaN : parseInt(stockAlertRaw, 10);
+            const stock = parseInt(document.getElementById('new_dev_stock').value, 10) || 1;
             const otherCompany = document.getElementById('new_dev_other_company').value;
             const obs = document.getElementById('new_dev_obs').value.trim();
 
-            if (!name || !brand || !gen || !imeisVal) {
-                Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Por favor complete todos los campos obligatorios.' });
+            if (!type || !name || !brand || !gen || !imeisVal || !warranty || isNaN(stockAlert)) {
+                Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Por favor complete todos los campos obligatorios (*).' });
                 return;
             }
 
@@ -910,7 +921,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const opt = document.createElement('option');
                         opt.value = res.data.id;
                         opt.setAttribute('data-type', res.data.type);
-                        opt.textContent = `${res.data.dispositivo} - ${res.data.marca}`;
+                        opt.textContent = `${res.data.dispositivo} - ${res.data.marca} (Stock: ${res.data.stock})`;
                         deviceSelect.appendChild(opt);
                         deviceSelect.value = res.data.id;
                         
@@ -930,6 +941,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         document.getElementById('new_dev_obs').value = '';
 
                         Swal.fire({ icon: 'success', title: 'Guardado', text: 'Dispositivo agregado con éxito.', timer: 2000, showConfirmButton: false });
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Error al guardar el dispositivo.' });
                     }
                 } else if (response.status === 422) {
                     const err = await response.json();
@@ -964,13 +977,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const imeisVal = document.getElementById('new_sens_imei').value.trim();
             const warranty = document.getElementById('new_sens_warranty').value;
             const ia = document.getElementById('new_sens_ia').value;
-            const stockAlert = parseInt(document.getElementById('new_sens_stock_alert').value) || 1;
-            const stock = parseInt(document.getElementById('new_sens_stock').value) || 1;
+            const stockAlertRaw = document.getElementById('new_sens_stock_alert').value.trim();
+            const stockAlert = stockAlertRaw === '' ? NaN : parseInt(stockAlertRaw, 10);
+            const stock = parseInt(document.getElementById('new_sens_stock').value, 10) || 1;
             const otherCompany = document.getElementById('new_sens_other_company').value;
             const obs = document.getElementById('new_sens_obs').value.trim();
 
-            if (!name || !brand || !gen || !imeisVal) {
-                Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Por favor complete todos los campos obligatorios.' });
+            if (!name || !brand || !gen || !imeisVal || !warranty || isNaN(stockAlert)) {
+                Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Por favor complete todos los campos obligatorios (*).' });
                 return;
             }
 
@@ -1013,7 +1027,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const opt = document.createElement('option');
                         opt.value = res.data.id;
                         opt.setAttribute('data-type', res.data.type);
-                        opt.textContent = `${res.data.dispositivo}`;
+                        opt.textContent = `${res.data.dispositivo} (Stock: ${res.data.stock})`;
                         sensorSelect.appendChild(opt);
                         sensorSelect.value = res.data.id;
                         
@@ -1033,6 +1047,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         document.getElementById('new_sens_obs').value = '';
 
                         Swal.fire({ icon: 'success', title: 'Guardado', text: 'Sensor/Accesorio agregado con éxito.', timer: 2000, showConfirmButton: false });
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Error al guardar el sensor.' });
                     }
                 } else if (response.status === 422) {
                     const err = await response.json();
@@ -1062,6 +1078,7 @@ document.addEventListener('DOMContentLoaded', function() {
         btnSaveCliente.addEventListener('click', async function() {
             const nombre    = document.getElementById('new_cli_nombre').value.trim();
             const email     = document.getElementById('new_cli_email').value.trim();
+            const sex       = document.getElementById('new_cli_sex').value;
             const telefono  = document.getElementById('new_cli_telefono').value.trim();
             const alterno   = document.getElementById('new_cli_alterno').value.trim();
             const direccion = document.getElementById('new_cli_direccion').value.trim();
@@ -1069,7 +1086,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const tipoEmp   = document.getElementById('new_cli_tipo_empresa').value;
             const dirEmp    = document.getElementById('new_cli_dir_empresa').value.trim();
 
-            if (!nombre || !email || !telefono || !direccion || !empresa || !dirEmp) {
+            if (!nombre || !email || !sex || !telefono || !direccion || !empresa || !tipoEmp || !dirEmp) {
                 Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Por favor complete todos los campos obligatorios (*).' });
                 return;
             }
@@ -1088,6 +1105,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     body: JSON.stringify({
                         nombre:            nombre,
                         email:             email,
+                        sex:               sex,
                         numero_contacto:   telefono,
                         numero_alterno:    alterno,
                         direccion:         direccion,
@@ -1115,9 +1133,12 @@ document.addEventListener('DOMContentLoaded', function() {
                          'new_cli_direccion','new_cli_empresa','new_cli_dir_empresa'].forEach(id => {
                             document.getElementById(id).value = '';
                         });
+                        document.getElementById('new_cli_sex').selectedIndex = 0;
                         document.getElementById('new_cli_tipo_empresa').selectedIndex = 0;
 
                         Swal.fire({ icon: 'success', title: 'Guardado', text: 'Cliente agregado con éxito.', timer: 2000, showConfirmButton: false });
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Error al guardar el cliente.' });
                     }
                 } else if (response.status === 422) {
                     const err = await response.json();

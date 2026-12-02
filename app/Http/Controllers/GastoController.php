@@ -39,19 +39,18 @@ class GastoController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate([
+            'fecha' => 'required|date',
+            'hora' => 'required',
+            'autorizado_por' => 'nullable|string|max:255',
+            'monto' => 'required|min:0',
+            'descripcion' => 'required|string',
+            'solicitado_por' => 'nullable|string|max:255',
+            'motivo' => 'required|string|max:255',
+            'tipo' => 'required|string|max:255',
+        ]);
 
         try {
-            $request->validate([
-                'fecha' => 'required|date',
-                'hora' => 'required',
-                'autorizado_por' => 'nullable|string|max:255',
-                'monto' => 'required|min:0',
-                'descripcion' => 'required|string',
-                'solicitado_por' => 'nullable|string|max:255',
-                'motivo' => 'required|string|max:255',
-                'tipo' => 'required|string|max:255',
-            ]);
-
             $data  = $request->all();
             $monto = floatval(str_replace(',', '', $request->get('monto')));
             $data['monto'] = $monto;
@@ -78,13 +77,11 @@ class GastoController extends Controller
                 'code' => 200,
                 'redirect' => route('gastos.index')
             ]);
-            // return redirect()->route('gastos.index')->with('success', 'Gasto registrado correctamente.');
         } catch (\Exception $e) {
-            // return redirect()->route('inventarios.index')->with('error', 'Error al crear el inventario: ' . $e->getMessage());
             return response()->json([
                 'ok' => false,
                 'message' => 'Error al crear el movimiento: ' . $e->getMessage(),
-            ]);
+            ], 500);
         }
     }
 

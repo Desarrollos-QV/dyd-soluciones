@@ -39,17 +39,17 @@ class SimControlController extends Controller
      */
     public function store(Request $request)
     {
-        try {
-            $request->validate([
-                'type' => 'required|string|max:255',
-                'compañia' => 'required|string|max:255',
-                'numero_sim' => 'required|string|min:10|max:100|unique:simcontrol,numero_sim',
-                'numero_publico' => 'required|string|max:100',
-            ]);
+        $request->validate([
+            'type' => 'required|string|max:255',
+            'compañia' => 'required|string|max:255',
+            'numero_sim' => 'required|string|min:10|max:100|unique:simcontrol,numero_sim',
+            'numero_publico' => 'required|string|max:100',
+            'observaciones' => 'nullable|string',
+        ]);
 
+        try {
             $data = $request->all();
 
-            
             $simcontrol = SimControl::create($data);
 
             return response()->json([

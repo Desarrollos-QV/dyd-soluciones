@@ -104,7 +104,7 @@
                     <div class="alert alert-info">
                         <small>
                             El archivo debe contener las siguientes columnas en la primera fila:
-                            <strong>type, compañia, numero_sim, numero_publico, observaciones</strong>
+                            <strong>type, compania, numero_sim, numero_publico, observaciones</strong>
                         </small>
                     </div>
                 </div>

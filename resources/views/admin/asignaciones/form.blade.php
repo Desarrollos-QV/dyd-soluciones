@@ -294,7 +294,7 @@
                         <select id="new_uni_device" class="form-control">
                             <option value="">Seleccionar Dispositivo</option>
                             @foreach($devices ?? [] as $device)
-                                <option value="{{ $device->id }}">{{ $device->dispositivo }} - {{ $device->marca }}</option>
+                                <option value="{{ $device->id }}">{{ $device->dispositivo }} - {{ $device->marca }} (Stock: {{ $device->stock }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -307,7 +307,7 @@
                         <select id="new_uni_sensor" class="form-control">
                             <option value="">Seleccionar</option>
                             @foreach($sensores ?? [] as $sensor)
-                                <option value="{{ $sensor->id }}">{{ $sensor->dispositivo }}</option>
+                                <option value="{{ $sensor->id }}">{{ $sensor->dispositivo }} (Stock: {{ $sensor->stock }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -475,7 +475,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 const data = await response.json();
                 
-                if (data.ok) {
+                if (response.ok && data.ok) {
                     Swal.fire({ icon: 'success', title: 'Éxito', text: 'Unidad creada correctamente', timer: 1500, showConfirmButton: false });
                     
                     // Add new option to select and select it
@@ -486,14 +486,23 @@ document.addEventListener('DOMContentLoaded', function() {
                         $unidadSelect.append(newOption).trigger('change');
                     }
 
-                    // Clean inputs
+                    // Clean inputs & selects
                     document.querySelectorAll('#modalAddUnidad input, #modalAddUnidad textarea').forEach(el => {
                         if (el.type !== 'date' && el.type !== 'number') el.value = '';
                     });
+                    document.getElementById('new_uni_sim').value = '';
+                    document.getElementById('new_uni_device').value = '';
+                    document.getElementById('new_uni_sensor').value = '';
+                    document.getElementById('new_uni_disp_inst').selectedIndex = 0;
+                    document.getElementById('new_uni_apagado').value = 'no';
                     
                     $('#modalAddUnidad').modal('hide');
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error al guardar la unidad.' });
+                    let msg = data.message || 'Error al guardar la unidad.';
+                    if (data.errors) {
+                        msg = Object.values(data.errors).flat().join('\n');
+                    }
+                    Swal.fire({ icon: 'error', title: 'Error de validación', text: msg });
                 }
             } catch (error) {
                 console.error(error);

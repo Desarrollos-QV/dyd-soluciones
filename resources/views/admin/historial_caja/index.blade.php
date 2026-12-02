@@ -170,14 +170,14 @@
                             <div class="row">
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                        <label for="number">Monto</label>
+                                        <label for="number">Monto <span class="text-danger">*</span></label>
                                         <input name="monto" class="form-control mb-4 mb-md-0" step="0.01"
                                             data-inputmask="'alias': 'currency'" required />
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                        <label for="tipo">Tipo de Movimiento</label>
+                                        <label for="tipo">Tipo de Movimiento <span class="text-danger">*</span></label>
                                         <select name="tipo" id="tipo" class="form-select" required>
                                             <option value="">Seleccion un elemento</option>
                                             <option value="ingreso">Ingreso</option>
@@ -190,14 +190,14 @@
                             <div class="row">
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                        <label for="date">Fecha</label>
-                                        <input type="date" name="fecha" class="form-control"  required>
+                                        <label for="date">Fecha <span class="text-danger">*</span></label>
+                                        <input type="date" name="fecha" class="form-control" required>
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                        <label for="time">Hora</label>
-                                        <input type="time" name="hora" class="form-control"  required>
+                                        <label for="time">Hora <span class="text-danger">*</span></label>
+                                        <input type="time" name="hora" class="form-control" required>
                                     </div>
                                 </div>
                             </div>
@@ -236,16 +236,16 @@
                             <div class="row">
                                 <div class="col-lg-12">
                                     <div class="mb-3">
-                                        <label for="descripcion">Descripción de lo adquirido</label>
+                                        <label for="descripcion">Descripción de lo adquirido <span class="text-danger">*</span></label>
                                         <textarea name="descripcion" id="descripcion" class="form-control" maxlength="50" rows="5"
-                                            placeholder="Describe lo que se adquiere"></textarea>
+                                            placeholder="Describe lo que se adquiere" required></textarea>
                                     </div>
                                 </div>
                                 <div class="col-lg-12">
                                     <div class="mb-3">
-                                        <label for="motivo">Motivo</label>
+                                        <label for="motivo">Motivo <span class="text-danger">*</span></label>
                                         <textarea name="motivo" id="motivo" class="form-control" maxlength="50" rows="5"
-                                            placeholder="Describe lo que se adquiere"></textarea>
+                                            placeholder="Describe el motivo del movimiento" required></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -267,6 +267,11 @@
     <script src="{{ asset('assets/js/inputmask.js') }}"></script>
     <script>
         $(document).ready(function() {
+            $('[data-target="#addMovementModal"]').on('click', function() {
+                $("#addMovementModal input[name='movement']").val('');
+                $('#createMovementModal')[0].reset();
+            });
+
             /**
              * Guardar nuevo movimiento via AJAX
              */
@@ -297,23 +302,31 @@
                         })
                     })
                    .then(async res => {
-                        if(res.ok){
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.ok !== false) {
                             Swal.fire(
                                 'Éxito',
-                                'Movimiento guardado correctamente.',
+                                data.message || 'Movimiento guardado correctamente.',
                                 'success'
-                            );
-                            location.reload();
+                            ).then(() => location.reload());
                         } else {
+                            let msg = data.message || 'Hubo un problema al guardar el movimiento.';
+                            if (data.errors) {
+                                msg = Object.values(data.errors).flat().join('\n');
+                            }
                             Swal.fire(
-                                'Error',
-                                'Hubo un problema al guardar el movimiento.',
+                                'Error de validación',
+                                msg,
                                 'error'
                             );
                         }
                     })
                     .catch(err => {
-                        alert('Error al guardar el movimiento. Por favor, inténtelo de nuevo.');
+                        Swal.fire(
+                            'Error',
+                            'Error de conexión al guardar el movimiento. Por favor, inténtelo de nuevo.',
+                            'error'
+                        );
                     });
                 
             });

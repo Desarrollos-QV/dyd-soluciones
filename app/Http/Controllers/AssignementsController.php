@@ -74,9 +74,13 @@ class AssignementsController extends Controller
         $assignement = new Asignaciones;
         $clientes = Cliente::all();
         $tecnicos = User::where('role', 'tecnico')->get();
-        $devices = Devices::all();
-        $simcontrols = \App\Models\SimControl::all();
-        $sensores = \App\Models\Devices::where('type', 'sensor')->get();
+        $devices = Devices::where('stock', '>', 0)->get();
+        $assignedSimIds = \App\Models\Unidades::whereNotNull('simcontrol_id')->pluck('simcontrol_id')->toArray();
+        $simcontrols = \App\Models\SimControl::whereNotIn('id', $assignedSimIds)->get();
+        $sensores = \App\Models\Devices::where('stock', '>', 0)
+            ->where(function($q) {
+                $q->where('type', 'sensor')->orWhere('type', 'SENSOR');
+            })->get();
 
         return view($this->folder . 'create', compact('assignement', 'clientes', 'tecnicos', 'devices', 'simcontrols', 'sensores'));
     }
@@ -158,9 +162,13 @@ class AssignementsController extends Controller
         $assignement = Asignaciones::with(['unidades', 'cliente'])->findOrFail($id);
         $clientes = Cliente::all();
         $tecnicos = User::where('role', 'tecnico')->get();
-        $devices = Devices::all();
-        $simcontrols = \App\Models\SimControl::all();
-        $sensores = \App\Models\Devices::where('type', 'sensor')->get();
+        $devices = Devices::where('stock', '>', 0)->get();
+        $assignedSimIds = \App\Models\Unidades::whereNotNull('simcontrol_id')->pluck('simcontrol_id')->toArray();
+        $simcontrols = \App\Models\SimControl::whereNotIn('id', $assignedSimIds)->get();
+        $sensores = \App\Models\Devices::where('stock', '>', 0)
+            ->where(function($q) {
+                $q->where('type', 'sensor')->orWhere('type', 'SENSOR');
+            })->get();
 
         return view($this->folder . 'edit', compact('assignement', 'clientes', 'tecnicos', 'devices', 'simcontrols', 'sensores'));
     }

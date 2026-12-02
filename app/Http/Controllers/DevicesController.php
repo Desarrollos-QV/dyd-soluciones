@@ -86,7 +86,7 @@ class DevicesController extends Controller
             return response()->json([
                 'ok' => false,
                 'message' => 'Error al crear el Dispositivo: ' . $e->getMessage(),
-            ]);
+            ], 500);
         }
     }
 
@@ -156,7 +156,7 @@ class DevicesController extends Controller
             return response()->json([
                 'ok' => false,
                 'message' => 'Error al crear el Dispositivo: ' . $e->getMessage(),
-            ]);
+            ], 500);
         }
     }
 
