@@ -16,16 +16,16 @@
                 <div class="col-md-3">
                     <label>Identidad</label>
                     <select name="sex" id="sex" class="form-select" required>
-                        <option value="male" @if($cliente->sexo == 'male') selected @endif>Masculino</option>
-                        <option value="female" @if($cliente->sexo == 'female') selected @endif>Femenino</option>
+                        <option value="male" @if(($cliente->sex ?? $cliente->sexo ?? '') == 'male') selected @endif>Masculino</option>
+                        <option value="female" @if(($cliente->sex ?? $cliente->sexo ?? '') == 'female') selected @endif>Femenino</option>
                     </select>
                 </div>
             </div>
 
             <div class="row mb-3">
                 <div class="col-md-6">
-                    <label>Correo electrónico</label>
-                    <input type="email" name="email" value="{{$cliente->email}}" class="form-control" required>
+                    <label>Correo electrónico <small class="text-muted">(Opcional)</small></label>
+                    <input type="email" name="email" value="{{$cliente->email}}" class="form-control" placeholder="correo@ejemplo.com">
                 </div>
                 <div class="col-md-3">
                     <label>Teléfono</label>

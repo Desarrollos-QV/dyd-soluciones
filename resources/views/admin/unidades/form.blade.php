@@ -541,8 +541,8 @@
                         <input type="text" id="new_cli_nombre" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="new_cli_email" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
-                        <input type="email" id="new_cli_email" class="form-control">
+                        <label for="new_cli_email" class="form-label">Correo electrónico <small class="text-muted">(Opcional)</small></label>
+                        <input type="email" id="new_cli_email" class="form-control" placeholder="correo@ejemplo.com">
                     </div>
                 </div>
                 <div class="row">
@@ -1086,7 +1086,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const tipoEmp   = document.getElementById('new_cli_tipo_empresa').value;
             const dirEmp    = document.getElementById('new_cli_dir_empresa').value.trim();
 
-            if (!nombre || !email || !sex || !telefono || !direccion || !empresa || !tipoEmp || !dirEmp) {
+            if (!nombre || !sex || !telefono || !direccion || !empresa || !tipoEmp || !dirEmp) {
                 Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Por favor complete todos los campos obligatorios (*).' });
                 return;
             }
@@ -1104,7 +1104,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                     body: JSON.stringify({
                         nombre:            nombre,
-                        email:             email,
+                        email:             email || null,
                         sex:               sex,
                         numero_contacto:   telefono,
                         numero_alterno:    alterno,

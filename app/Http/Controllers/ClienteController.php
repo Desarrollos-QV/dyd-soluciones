@@ -34,7 +34,7 @@ class ClienteController extends Controller
     {
         $request->validate([
             'nombre' => 'required',
-            'email' => 'required',
+            'email' => 'nullable|email|max:255',
             'sex' => 'required',
             'direccion' => 'required',
             'numero_contacto' => 'required',
@@ -45,6 +45,7 @@ class ClienteController extends Controller
             'identificacion' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:10240',
             'identificacion_trasera' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:10240',
         ], [
+            'email.email' => 'El formato del correo electrónico no es válido.',
             'identificacion.mimes' => 'La identificación frontal debe ser una imagen (JPG, PNG) o un archivo PDF.',
             'identificacion_trasera.mimes' => 'La identificación trasera debe ser una imagen (JPG, PNG) o un archivo PDF.',
         ]);
@@ -150,7 +151,7 @@ class ClienteController extends Controller
     {
         $request->validate([
             'nombre' => 'required',
-            'email' => 'required',
+            'email' => 'nullable|email|max:255',
             'direccion' => 'required',
             'numero_contacto' => 'required',
             'numero_alterno' => 'nullable',
@@ -160,6 +161,7 @@ class ClienteController extends Controller
             'identificacion' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:10240',
             'identificacion_trasera' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:10240',
         ], [
+            'email.email' => 'El formato del correo electrónico no es válido.',
             'identificacion.mimes' => 'La identificación frontal debe ser una imagen (JPG, PNG) o un archivo PDF.',
             'identificacion_trasera.mimes' => 'La identificación trasera debe ser una imagen (JPG, PNG) o un archivo PDF.',
         ]);
