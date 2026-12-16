@@ -237,16 +237,41 @@
                                 <div class="col-lg-12">
                                     <div class="mb-3">
                                         <label for="descripcion">Descripción de lo adquirido <span class="text-danger">*</span></label>
-                                        <textarea name="descripcion" id="descripcion" class="form-control" maxlength="50" rows="5"
-                                            placeholder="Describe lo que se adquiere" required></textarea>
+                                        <textarea name="descripcion" id="descripcion" class="form-control" maxlength="250" rows="4"
+                                            placeholder="Describe lo que se adquiere (ej. Luz, Renta, Sueldos, Internet...)" required></textarea>
                                     </div>
                                 </div>
                                 <div class="col-lg-12">
                                     <div class="mb-3">
                                         <label for="motivo">Motivo <span class="text-danger">*</span></label>
-                                        <textarea name="motivo" id="motivo" class="form-control" maxlength="50" rows="5"
+                                        <textarea name="motivo" id="motivo" class="form-control" maxlength="250" rows="3"
                                             placeholder="Describe el motivo del movimiento" required></textarea>
                                     </div>
+                                </div>
+                            </div>
+
+                            <div class="row border-top pt-3 mt-2" id="modal_recurring_wrapper">
+                                <div class="col-12 mb-2">
+                                    <div class="form-check form-switch pl-4">
+                                        <input class="form-check-input" type="checkbox" id="modal_is_recurring" name="is_recurring" value="1">
+                                        <label class="form-check-label font-weight-bold text-primary" for="modal_is_recurring">
+                                            ¿Cargo recurrente automático? <small class="text-muted">(Sueldos, Renta, Luz, Agua, Internet...)</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-2 recurring-modal-field" style="display: none;">
+                                    <label for="modal_frecuencia" class="form-label">Frecuencia</label>
+                                    <select name="frecuencia" id="modal_frecuencia" class="form-select">
+                                        <option value="mensual">Mensual</option>
+                                        <option value="quincenal">Quincenal (Cada 15 días)</option>
+                                        <option value="semanal">Semanal</option>
+                                        <option value="bimestral">Bimestral</option>
+                                        <option value="anual">Anual</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-6 mb-2 recurring-modal-field" style="display: none;">
+                                    <label for="modal_proxima_fecha" class="form-label">Próximo cobro automático</label>
+                                    <input type="date" name="proxima_fecha" id="modal_proxima_fecha" class="form-control">
                                 </div>
                             </div>
                         </div>
@@ -270,7 +295,37 @@
             $('[data-target="#addMovementModal"]').on('click', function() {
                 $("#addMovementModal input[name='movement']").val('');
                 $('#createMovementModal')[0].reset();
+                $('#modal_recurring_wrapper').show();
+                $('.recurring-modal-field').hide();
             });
+
+            function updateModalNextDate() {
+                const fecha = $('#createMovementModal input[name="fecha"]').val();
+                if (!fecha || !$('#modal_is_recurring').is(':checked')) return;
+                const d = new Date(fecha + 'T00:00:00');
+                const freq = $('#modal_frecuencia').val();
+                if (freq === 'semanal') d.setDate(d.getDate() + 7);
+                else if (freq === 'quincenal') d.setDate(d.getDate() + 15);
+                else if (freq === 'bimestral') d.setMonth(d.getMonth() + 2);
+                else if (freq === 'anual') d.setFullYear(d.getFullYear() + 1);
+                else d.setMonth(d.getMonth() + 1);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                $('#modal_proxima_fecha').val(`${yyyy}-${mm}-${dd}`);
+            }
+
+            $('#modal_is_recurring').on('change', function() {
+                if ($(this).is(':checked')) {
+                    $('.recurring-modal-field').show();
+                    if (!$('#modal_proxima_fecha').val()) {
+                        updateModalNextDate();
+                    }
+                } else {
+                    $('.recurring-modal-field').hide();
+                }
+            });
+            $('#modal_frecuencia').on('change', updateModalNextDate);
 
             /**
              * Guardar nuevo movimiento via AJAX
@@ -299,6 +354,9 @@
                             solicitado_por: form.find('select[name="solicitado_por"]').val(),
                             descripcion: form.find('textarea[name="descripcion"]').val(),
                             motivo: form.find('textarea[name="motivo"]').val(),
+                            is_recurring: $('#modal_is_recurring').is(':checked') ? 1 : 0,
+                            frecuencia: $('#modal_frecuencia').val(),
+                            proxima_fecha: $('#modal_proxima_fecha').val(),
                         })
                     })
                    .then(async res => {
@@ -359,6 +417,7 @@
                         $('#addMovementModal select[name="solicitado_por"]').val(data.solicitado_por);
                         $('#addMovementModal textarea[name="descripcion"]').val(data.descripcion);
                         $('#addMovementModal textarea[name="motivo"]').val(data.motivo);
+                        $('#modal_recurring_wrapper').hide();
                         // Mostrar el modal
                         $('#addMovementModal').modal('show');
                     },

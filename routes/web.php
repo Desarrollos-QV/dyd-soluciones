@@ -106,6 +106,7 @@ Route::group(['middleware' => 'isAdmin'], function () {
     /**
      * * Clientes Routes
      */
+    Route::get('clientes/exportar-excel', [ClienteController::class, 'exportExcel'])->name('clientes.exportExcel');
     Route::resource('clientes', ClienteController::class);
     Route::get('clientes/downloadDocs/{cliente}', [ClienteController::class, 'downloadDocs'])->name('clientes.downloadDocs');
     Route::post('clientes/deleteSelected', [ClienteController::class, 'deleteSelected'])->name('clientes.bulkDelete');
@@ -188,6 +189,7 @@ Route::group(['middleware' => 'isAdmin'], function () {
      */
     Route::resource('gastos', GastoController::class);
     Route::post('gastos/deleteSelected', [GastoController::class, 'deleteSelected'])->name('gastos.bulkDelete');
+    Route::post('gastos/{gasto}/toggle-recurring', [GastoController::class, 'toggleRecurring'])->name('gastos.toggleRecurring');
     Route::get('reportes', [ReporteIngresoEgresoController::class, 'index'])->name('reportes.index');
     Route::get('reportes/exportar-excel', [ReporteIngresoEgresoController::class, 'exportarExcel'])->name('reportes.exportarExcel');
 
@@ -203,8 +205,10 @@ Route::group(['middleware' => 'isAdmin'], function () {
     Route::post('collections/deleteSelected', [CollectionsController::class, 'deleteSelected'])->name('collections.bulkDelete');
     Route::get('collections/getCollecionAll', [CollectionsController::class, 'getCollecionAll'])->name('collections.getCollecionAll');
     Route::post('collections/sync', [CollectionsController::class, 'syncNow'])->name('collections.sync');
+    Route::post('collections/toggle-global-alerts', [CollectionsController::class, 'toggleGlobalAlerts'])->name('collections.toggleGlobalAlerts');
     Route::resource('collections', CollectionsController::class);
     Route::get('collections/{collection}', [CollectionsController::class, 'show'])->name('collections.show');
+    Route::post('collections/{collection}/toggle-alert', [CollectionsController::class, 'toggleRowAlert'])->name('collections.toggleRowAlert');
     Route::post('collections/{collection}/pay', [CollectionsController::class, 'pagar'])->name('collections.pay');
     Route::post('collections/{collection}/undo-pay', [CollectionsController::class, 'undoPayment'])->name('collections.undoPayment');
     Route::post('collections/{collection}/update-phone', [CollectionsController::class, 'updatePhone'])->name('collections.updatePhone');
@@ -241,6 +245,7 @@ Route::group(['middleware' => 'isAdmin'], function () {
  */
 Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 Route::post('/notifications/read/{id}', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
 Route::get('/notifications/count', [NotificationController::class, 'count'])->name('notifications.count');
 
 /**

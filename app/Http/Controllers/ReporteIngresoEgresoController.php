@@ -52,8 +52,15 @@ class ReporteIngresoEgresoController extends Controller
     {
         $clienteId = $request->input('cliente_id'); 
 
-        // $cliente  = Cliente::with('unidades')->find($clienteId);
-        // return response()->json(['cliente' => $cliente]);
+        if (empty($clienteId)) {
+            return back()->with('error', 'Por favor selecciona un cliente para exportar sus unidades.');
+        }
+
+        $cliente = Cliente::find($clienteId);
+        if (!$cliente) {
+            return back()->with('error', 'El cliente seleccionado no existe.');
+        }
+
         return Excel::download(new UnidadesExport($clienteId), 'reporte-cliente-'.$clienteId.'.xlsx');
     }
 }

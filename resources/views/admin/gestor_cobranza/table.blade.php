@@ -48,22 +48,36 @@
                 <td>
                     <div class="btn-group">
                         <button type="button" class="btn btn-outline-primary btn-sm" data-item="{{ json_encode($item) }}"
-                            onclick="abrirModalCliente(this)">
+                            onclick="abrirModalCliente(this)"
+                            title="Ver detalles del cliente" data-toggle="tooltip" data-placement="top">
                             <i class="feather icon-eye"></i>
                         </button>
 
                         @if($item->status != 'paid')
                             <button type="button" class="btn btn-outline-info btn-sm" data-item="{{ json_encode($item) }}"
-                                onclick="abrirModalNotificacion(this)">
+                                onclick="abrirModalNotificacion(this)"
+                                title="Enviar notificación de pago" data-toggle="tooltip" data-placement="top">
                                 <i class="feather icon-bell"></i>
                             </button>
                             <button type="button" class="btn btn-outline-success btn-sm"
-                                onclick="checkToPaid('{{ $item->id }}')">
+                                onclick="checkToPaid('{{ $item->id }}')"
+                                title="Marcar como pagado" data-toggle="tooltip" data-placement="top">
                                 <i class="feather icon-check-square"></i>
+                            </button>
+                            @php
+                                $rowMuted = (bool)($item->alerts_disabled ?? false);
+                            @endphp
+                            <button type="button"
+                                class="btn {{ $rowMuted ? 'btn-warning text-dark' : 'btn-outline-warning' }} btn-sm"
+                                onclick="toggleRowAlert('{{ $item->id }}', {{ $rowMuted ? 'true' : 'false' }})"
+                                title="{{ $rowMuted ? 'Alertas desactivadas (Click para activar)' : 'Desactivar alerta de este cobro' }}"
+                                data-toggle="tooltip" data-placement="top">
+                                <i class="feather {{ $rowMuted ? 'icon-volume-x' : 'icon-bell-off' }}"></i>
                             </button>
                         @else
                             <button type="button" class="btn btn-outline-danger btn-sm"
-                                onclick="undoPayment('{{ $item->id }}')" title="Deshacer pago por error">
+                                onclick="undoPayment('{{ $item->id }}')"
+                                title="Deshacer pago por error" data-toggle="tooltip" data-placement="top">
                                 <i class="feather icon-rotate-ccw"></i>
                             </button>
                         @endif

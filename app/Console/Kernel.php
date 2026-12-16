@@ -18,6 +18,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('collections:process')->everyMinute();
         $schedule->command('prospects:notify-meetings')->daily();
+        $schedule->command('gastos:process-recurring')->dailyAt('01:00');
     }
 
     /**

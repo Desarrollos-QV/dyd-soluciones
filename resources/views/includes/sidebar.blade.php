@@ -226,7 +226,7 @@
                     @endif
                     @if (Auth::user()->hasPermission('collections.index'))
                         <li class="nav-item @if (Route::is('collections.index') || Route::is('collections.create')) active @endif">
-                            <a href="{{ url('./collections') }}"
+                            <a href="{{ route('collections.index') }}"
                                 class="nav-link @if (Route::is('collections.index')) active @endif">
                                 <i class="link-icon" data-feather="bell"></i>
                                 <span class="link-title">Gestión de cobranza</span>
@@ -316,7 +316,7 @@
 
                 </li>
                 <li class="nav-item @if (Route::is('collections.index')) active @endif">
-                    <a class="nav-link" href="{{ url('./collections') }}">
+                    <a class="nav-link" href="{{ route('collections.index') }}">
                         <i class="link-icon" data-feather="bell"></i>
                         <span class="link-title">Gestión de cobranza</span>
                         <i class="link-arrow" data-feather="chevron-right"></i>

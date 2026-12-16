@@ -13,10 +13,20 @@
                 <p class="text-muted small mb-0">Gestiona pagos, deudas e ingresos de la plataforma</p>
             </div>
             <div class="col-md-5 text-md-end mt-3 mt-md-0">
-                <button type="button" class="btn btn-outline-primary btn-sm me-2" onclick="sincronizarCobranza()" id="btnSync">
+                <button type="button"
+                    class="btn {{ ($alertsActive ?? false) ? 'btn-danger' : 'btn-outline-success' }} btn-sm me-2 mr-1"
+                    onclick="toggleGlobalAlerts()" id="btnToggleGlobalAlerts"
+                    title="Activar o desactivar alertas automáticas de manera general"
+                    data-toggle="tooltip" data-placement="top">
+                    <i class="feather {{ ($alertsActive ?? false) ? 'icon-bell-off' : 'icon-bell' }}"></i>
+                    <span>{{ ($alertsActive ?? false) ? 'Desactivar Alertas' : 'Activar Alertas' }}</span>
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mr-1" onclick="sincronizarCobranza()" id="btnSync"
+                    title="Sincronizar fechas de cobro desde unidades" data-toggle="tooltip" data-placement="top">
                     <i class="feather icon-refresh-cw"></i> Sincronizar Unidades
                 </button>
-                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalNuevaCobranza">
+                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalNuevaCobranza"
+                    title="Registrar nuevo cobro manual" data-toggle="tooltip" data-placement="top">
                     <i class="feather icon-plus"></i> Nueva Cobranza
                 </button>
             </div>
@@ -323,9 +333,19 @@
 @section('js')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            initTooltips();
             cargarDatos();
             setupEventListeners();
         });
+
+        function initTooltips() {
+            if (typeof $ !== 'undefined' && $.fn.tooltip) {
+                $('[data-toggle="tooltip"]').tooltip('dispose').tooltip({
+                    trigger: 'hover',
+                    container: 'body'
+                });
+            }
+        }
 
         function setupEventListeners() {
             // Debounce for search input
@@ -377,10 +397,14 @@
                     dateTo: $('#dateTo').val(),
                 },
                 beforeSend: function () {
+                    if (typeof $ !== 'undefined' && $.fn.tooltip) {
+                        $('#tablaResultados [data-toggle="tooltip"]').tooltip('dispose');
+                    }
                     $('#tablaResultados').html('<div class="d-flex justify-content-center py-5"><div class="spinner-border text-primary" role="status"></div></div>');
                 },
                 success: function (res) {
                     $('#tablaResultados').html(res.html);
+                    initTooltips();
                 },
                 error: function (xhr) {
                     console.error('Error cargando datos');
@@ -404,11 +428,14 @@
             console.log(item)
             if (!cliente) return;
 
+            const baseUrl = "{{ url('/') }}";
+            const buildFileUrl = (path) => path.startsWith('http') ? path : `${baseUrl}/${path.replace(/^\/+/, '')}`;
+
             document.getElementById('clienteNombre').textContent = cliente.nombre || '-';
             document.getElementById('clienteNombreVal').textContent = cliente.nombre || '-';
-            document.getElementById('clienteDoc').innerHTML = cliente.contrato ? `<a href="${cliente.contrato}" target="_blank" class="text-decoration-none"><i class="feather icon-file-text"></i> Descargar</a>` : '<span class="text-muted">-</span>';
-            document.getElementById('clienteconsesion').innerHTML = cliente.copia_consesion ? `<a href="${cliente.copia_consesion}" target="_blank" class="text-decoration-none"><i class="feather icon-file-text"></i> Descargar</a>` : '<span class="text-muted">-</span>';
-            document.getElementById('clienteFactura').innerHTML = cliente.copa_factura ? `<a href="${cliente.copa_factura}" target="_blank" class="text-decoration-none"><i class="feather icon-file-text"></i> Descargar</a>` : '<span class="text-muted">-</span>';
+            document.getElementById('clienteDoc').innerHTML = cliente.contrato ? `<a href="${buildFileUrl(cliente.contrato)}" target="_blank" class="text-decoration-none"><i class="feather icon-file-text"></i> Descargar</a>` : '<span class="text-muted">-</span>';
+            document.getElementById('clienteconsesion').innerHTML = cliente.copia_consesion ? `<a href="${buildFileUrl(cliente.copia_consesion)}" target="_blank" class="text-decoration-none"><i class="feather icon-file-text"></i> Descargar</a>` : '<span class="text-muted">-</span>';
+            document.getElementById('clienteFactura').innerHTML = cliente.copa_factura ? `<a href="${buildFileUrl(cliente.copa_factura)}" target="_blank" class="text-decoration-none"><i class="feather icon-file-text"></i> Descargar</a>` : '<span class="text-muted">-</span>';
             document.getElementById('clienteDireccion').textContent = cliente.direccion || '-';
 
             // Servicios
@@ -671,6 +698,93 @@
         // Exponer globalmente con alias para evitar cualquier 'ndoPayment is not defined'
         window.undoPayment = undoPayment;
         window.ndoPayment = undoPayment;
+
+        function toggleGlobalAlerts() {
+            const btn = document.getElementById('btnToggleGlobalAlerts');
+            if (!btn) return;
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+
+            fetch("{{ route('collections.toggleGlobalAlerts') }}", {
+                method: "POST",
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                if (data.ok) {
+                    if (data.alertsActive) {
+                        btn.className = 'btn btn-danger btn-sm me-2 mr-1';
+                        btn.innerHTML = '<i class="feather icon-bell-off"></i> <span>Desactivar Alertas</span>';
+                    } else {
+                        btn.className = 'btn btn-outline-success btn-sm me-2 mr-1';
+                        btn.innerHTML = '<i class="feather icon-bell"></i> <span>Activar Alertas</span>';
+                        $('.indicator').hide();
+                    }
+                    initTooltips();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: data.alertsActive ? 'Alertas Activadas' : 'Alertas Desactivadas',
+                            text: data.message,
+                            timer: 2200,
+                            showConfirmButton: false
+                        });
+                    }
+                } else {
+                    btn.innerHTML = originalHtml;
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Error', data.message || 'No se pudo actualizar el estado.', 'error');
+                    }
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire('Error', 'Error de conexión con el servidor.', 'error');
+                }
+            });
+        }
+
+        function toggleRowAlert(id, isMuted) {
+            fetch(`{{ url('collections') }}/${id}/toggle-alert`, {
+                method: "POST",
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.ok) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: data.alertsDisabled ? 'Alerta Desactivada' : 'Alerta Activada',
+                            text: data.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    }
+                    cargarDatos();
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Error', data.message || 'No se pudo cambiar el estado de la alerta.', 'error');
+                    }
+                }
+            })
+            .catch(() => {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire('Error', 'Error de conexión con el servidor.', 'error');
+                }
+            });
+        }
 
         function sincronizarCobranza() {
             const btn = document.getElementById('btnSync');

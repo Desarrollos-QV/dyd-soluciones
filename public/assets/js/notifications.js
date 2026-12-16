@@ -82,23 +82,43 @@
 
 
         // Obtenemos cantidad de notificaciones
+        var lastNotifyCount = null;
         function countNotify(){ 
             $.ajax({
                 url: window.BASE_URL + '/notifications/count',
                 type: 'GET',
                 success: function (data) { 
                     if(data.count > 0){
-                        console.log(data);
-                        // Reproduciremos un audio
-                        var audio = new Audio(window.BASE_URL + '/assets/audios/notify.mp3');
-                        audio.play();
+                        // Reproducir sonido solo la primera vez o cuando aumentan nuevas alertas (evita bucle cada 10s)
+                        if (lastNotifyCount === null || data.count > lastNotifyCount) {
+                            var audio = new Audio(window.BASE_URL + '/assets/audios/notify.mp3');
+                            audio.play().catch(function() {});
+                        }
                         $('.indicator').show();
                     }else{
                         $('.indicator').hide();
                     }
+                    lastNotifyCount = data.count;
                 }
             });
         }
+
+        $(document).on('click', '#markAllNotificationsRead', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $.ajax({
+                url: window.BASE_URL + '/notifications/mark-all-read',
+                type: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function () {
+                    lastNotifyCount = 0;
+                    $('.indicator').hide();
+                    $('.card-notify-list').css('background-color', '');
+                }
+            });
+        });
 
         countNotify();
         // Sera un Timer de 10 segundos para obtener la cantidad de notificaciones

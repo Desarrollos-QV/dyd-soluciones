@@ -30,6 +30,30 @@
             </div>
         </div>
 
+        <div class="col-lg-12 mb-3">
+            <!-- Buscador predictivo por cliente -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold text-muted mb-1">
+                                <i data-feather="search" class="icon-sm"></i> Buscar Unidad por Cliente
+                            </label>
+                            <select id="filtroCliente" class="form-control select2">
+                                <option value="">Mostrar todos los clientes</option>
+                                @foreach($clientes->sortBy('nombre') as $client)
+                                    <option value="{{ ucwords($client->nombre) }}">{{ ucwords($client->nombre) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-7 text-muted small mt-3 mt-md-0">
+                            * Escribe el nombre del cliente para filtrar rápidamente sus unidades sin buscar de uno en uno.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="col-lg-12 grid-margin stretch-card">
             <div class="card">
                 <div class="card-body">
@@ -57,23 +81,26 @@
                                         <td>
                                             <input type="checkbox" id="select_element_{{ $unit->id }}" name="select_element_{{ $unit->id }}">
                                         </td>
-                                        <td>
+                                        <td data-search="{{ $unit->cliente ? ucwords($unit->cliente->nombre) : 'Sin Asignar' }}">
                                             <div class="btn-group">
                                                 <button type="button"
                                                     class="btn @if ($unit->cliente_id == 0) btn-danger @else btn-primary @endif dropdown-toggle"
                                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                     {{ $unit->cliente ? ucwords($unit->cliente->nombre) : 'Sin Asignar' }}
                                                 </button>
-                                                <div class="dropdown-menu">
+                                                <div class="dropdown-menu" style="min-width: 240px; max-height: 280px; overflow-y: auto;">
+                                                    <div class="px-2 pb-2 sticky-top bg-white border-bottom">
+                                                        <input type="text" class="form-control form-control-sm search-client-dropdown" placeholder="Buscar cliente...">
+                                                    </div>
                                                     @foreach ($clientes as $client)
                                                         @if ($client['id'] !== $unit->cliente_id)
-                                                            <a class="dropdown-item py-2"
+                                                            <a class="dropdown-item py-2 client-option"
                                                                 href="{{ route('unidades.assign', ['id' => $unit->id, 'client' => $client['id']]) }}">
                                                                 {{ ucwords($client['nombre']) }}
                                                             </a>
                                                         @endif
                                                     @endforeach
-                                                    <a class="dropdown-item py-2"
+                                                    <a class="dropdown-item py-2 text-danger"
                                                         href="{{ route('unidades.assign', ['id' => $unit->id, 'client' => 0]) }}">
                                                         Dejar sin asignar
                                                     </a>
@@ -306,8 +333,51 @@
 @section('js')
     <script>
         $(document).ready(function() {
+            if ($('.select2').length) {
+                $('.select2').select2({
+                    placeholder: "Escribe para buscar un cliente...",
+                    allowClear: true,
+                    width: '100%',
+                    language: {
+                        noResults: function() {
+                            return "No se encontraron clientes";
+                        }
+                    }
+                });
+            }
+
             const table = $('#dataTableResponsive').DataTable({
                 responsive: true,
+                language: {
+                    search: "Búsqueda general:"
+                }
+            });
+
+            // Filtro predictivo por cliente en tabla (solo por el cliente realmente asignado)
+            $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+                if (settings.nTable.id !== 'dataTableResponsive') return true;
+                const selectedClient = ($('#filtroCliente').val() || '').toLowerCase().trim();
+                if (!selectedClient) return true;
+                const rowNode = table.row(dataIndex).node();
+                const assignedName = $(rowNode).find('td:eq(1) button.dropdown-toggle').text().toLowerCase().trim();
+                return assignedName === selectedClient;
+            });
+
+            $('#filtroCliente').on('change', function() {
+                table.draw();
+            });
+
+            // Buscador en vivo dentro de cada dropdown de Cliente asignado
+            $(document).on('click', '.search-client-dropdown', function(e) {
+                e.stopPropagation();
+            });
+            $(document).on('keyup input', '.search-client-dropdown', function() {
+                const q = $(this).val().toLowerCase().trim();
+                const $menu = $(this).closest('.dropdown-menu');
+                $menu.find('.client-option').each(function() {
+                    const txt = $(this).text().toLowerCase();
+                    $(this).toggle(txt.includes(q));
+                });
             });
 
             // Limpiamos todos los Checkbox al cargar la tabla
@@ -393,7 +463,7 @@
                                     </div>`;
                 }
             });
-            `</div>
+            imageHtml += `</div>
                     <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                         <span class="sr-only">Previous</span>

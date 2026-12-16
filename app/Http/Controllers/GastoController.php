@@ -8,12 +8,14 @@ use App\Models\{
     HistorialCaja
 };
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class GastoController extends Controller
 {
     public function index()
     {
-        $gastos = Gasto::orderBy('fecha', 'desc')->where('tipo','egreso')->with(['Autoriza','Solicita'])->paginate(10);
+        Gasto::syncRecurringExpenses();
+        $gastos = Gasto::orderBy('fecha', 'desc')->orderBy('id', 'desc')->where('tipo','egreso')->with(['Autoriza','Solicita'])->paginate(15);
       
         return view('admin.gastos.index', compact('gastos'));
     }
@@ -48,12 +50,34 @@ class GastoController extends Controller
             'solicitado_por' => 'nullable|string|max:255',
             'motivo' => 'required|string|max:255',
             'tipo' => 'required|string|max:255',
+            'is_recurring' => 'nullable',
+            'frecuencia' => 'nullable|in:semanal,quincenal,mensual,bimestral,anual',
+            'proxima_fecha' => 'nullable|date',
         ]);
 
         try {
             $data  = $request->all();
             $monto = floatval(str_replace(',', '', $request->get('monto')));
             $data['monto'] = $monto;
+            $data['autorizado_por'] = $request->input('autorizado_por') ?? '';
+            $data['solicitado_por'] = $request->input('solicitado_por') ?? '';
+
+            $isRecurring = $request->boolean('is_recurring');
+            if (Schema::hasColumn('gastos', 'is_recurring')) {
+                $data['is_recurring'] = $isRecurring;
+                if ($isRecurring) {
+                    $frecuencia = $request->input('frecuencia') ?: 'mensual';
+                    $data['frecuencia'] = $frecuencia;
+                    $data['proxima_fecha'] = $request->filled('proxima_fecha')
+                        ? $request->input('proxima_fecha')
+                        : Gasto::calculateNextDate($request->fecha, $frecuencia);
+                    $data['recurring_active'] = $request->has('recurring_active') ? $request->boolean('recurring_active') : true;
+                } else {
+                    $data['frecuencia'] = null;
+                    $data['proxima_fecha'] = null;
+                    $data['recurring_active'] = false;
+                }
+            }
 
             $gasto = Gasto::create($data);
 
@@ -64,7 +88,7 @@ class GastoController extends Controller
                 'tipo' => $gasto->tipo,
                 'concepto' => $gasto->descripcion,
                 'monto' => $gasto->monto,
-                'autorizado_por' => $gasto->autorizado_por,
+                'autorizado_por' => $gasto->autorizado_por ?: null,
                 'descripcion' => $gasto->motivo,
                 'user_id' => auth()->id(),
             ]);
@@ -73,7 +97,9 @@ class GastoController extends Controller
             return response()->json([
                 'data' => $data,
                 'ok' => true,
-                'message' => 'Elemento creado con éxito.',
+                'message' => $isRecurring
+                    ? 'Cargo recurrente creado con éxito.'
+                    : 'Elemento creado con éxito.',
                 'code' => 200,
                 'redirect' => route('gastos.index')
             ]);
@@ -106,30 +132,54 @@ class GastoController extends Controller
 
     public function update(Request $request, Gasto $gasto)
     {
-       
-        try {
-            $request->validate([
-                'fecha' => 'required|date',
-                'hora' => 'required',
-                'autorizado_por' => 'required|string|max:255',
-                'monto' => 'required|min:0',
-                'descripcion' => 'required|string',
-                'solicitado_por' => 'required|string|max:255',
-                'motivo' => 'required|string|max:255',
-                'tipo' => 'required|string|max:255',
-            ]);
+        $request->validate([
+            'fecha' => 'required|date',
+            'hora' => 'required',
+            'autorizado_por' => 'nullable|string|max:255',
+            'monto' => 'required|min:0',
+            'descripcion' => 'required|string',
+            'solicitado_por' => 'nullable|string|max:255',
+            'motivo' => 'required|string|max:255',
+            'tipo' => 'required|string|max:255',
+            'is_recurring' => 'nullable',
+            'frecuencia' => 'nullable|in:semanal,quincenal,mensual,bimestral,anual',
+            'proxima_fecha' => 'nullable|date',
+        ]);
 
+        try {
             $data  = $request->all();
             $monto = floatval(str_replace(',', '', $request->get('monto')));
             $data['monto'] = $monto;
-            
+            $data['autorizado_por'] = $request->input('autorizado_por') ?? '';
+            $data['solicitado_por'] = $request->input('solicitado_por') ?? '';
+
+            $isRecurring = $request->boolean('is_recurring');
+            if (Schema::hasColumn('gastos', 'is_recurring')) {
+                $data['is_recurring'] = $isRecurring;
+                if ($isRecurring) {
+                    $frecuencia = $request->input('frecuencia') ?: 'mensual';
+                    $data['frecuencia'] = $frecuencia;
+                    $data['proxima_fecha'] = $request->filled('proxima_fecha')
+                        ? $request->input('proxima_fecha')
+                        : Gasto::calculateNextDate($request->fecha, $frecuencia);
+                    $data['recurring_active'] = $request->has('recurring_active') ? $request->boolean('recurring_active') : true;
+                } else {
+                    $data['frecuencia'] = null;
+                    $data['proxima_fecha'] = null;
+                    $data['recurring_active'] = false;
+                }
+            }
+
+            $oldDescripcion = $gasto->descripcion;
+            $oldMonto = $gasto->monto;
+            $oldFecha = $gasto->fecha;
 
             $gasto->update($data);
 
             // Actualizar en el historial de caja
-            $historial = HistorialCaja::where('concepto', $gasto->descripcion)
-                ->where('monto', $gasto->monto)
-                ->where('fecha', $gasto->fecha)
+            $historial = HistorialCaja::where('concepto', $oldDescripcion)
+                ->where('monto', $oldMonto)
+                ->where('fecha', $oldFecha)
                 ->first();
             if ($historial) {
                 $historial->update([
@@ -138,7 +188,7 @@ class GastoController extends Controller
                     'tipo' => $gasto->tipo,
                     'concepto' => $gasto->descripcion,
                     'monto' => $gasto->monto,
-                    'autorizado_por' => $gasto->autorizado_por,
+                    'autorizado_por' => $gasto->autorizado_por ?: null,
                     'descripcion' => $gasto->motivo,
                 ]);
             }
@@ -154,9 +204,43 @@ class GastoController extends Controller
         }catch (\Exception $e) {
             return response()->json([
                 'ok' => false,
-                'message' => 'Error al crear el movimiento: ' . $e->getMessage(),
+                'message' => 'Error al actualizar el movimiento: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Pausar o reactivar un cargo recurrente
+     */
+    public function toggleRecurring(Gasto $gasto)
+    {
+        if (!Schema::hasColumn('gastos', 'is_recurring')) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Falta ejecutar la migración de gastos recurrentes.'
+            ], 422);
+        }
+
+        if (!$gasto->is_recurring) {
+            $gasto->update([
+                'is_recurring' => true,
+                'frecuencia' => $gasto->frecuencia ?: 'mensual',
+                'proxima_fecha' => $gasto->proxima_fecha ?: Gasto::calculateNextDate($gasto->fecha, $gasto->frecuencia ?: 'mensual'),
+                'recurring_active' => true,
+            ]);
+        } else {
+            $gasto->update([
+                'recurring_active' => !$gasto->recurring_active,
             ]);
         }
+
+        return response()->json([
+            'ok' => true,
+            'recurring_active' => (bool) $gasto->recurring_active,
+            'message' => $gasto->recurring_active
+                ? 'Recurrencia activada correctamente.'
+                : 'Recurrencia pausada correctamente.',
+        ]);
     }
 
     public function destroy(Gasto $gasto)

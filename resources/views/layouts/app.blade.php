@@ -72,7 +72,16 @@
                             {{ session('success') ? session('success') : request('success') }}</div>
                     @endif
                     @if (session('error') || request()->has('error'))
-                        <div class="alert alert-danger">{{ session('error') ? session('error') : request('error') }}
+                        <div class="alert alert-danger">{!! session('error') ? session('error') : e(request('error')) !!}
+                        </div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0 pl-3">
+                                @foreach ($errors->all() as $err)
+                                    <li>{{ $err }}</li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
 

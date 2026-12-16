@@ -154,12 +154,58 @@ class User extends Authenticatable
             }
         }
 
-        $permissions = explode(',', $this->permissions ?? '');
+        $permissions = array_filter(array_map('trim', explode(',', $this->permissions ?? '')));
 
-        return in_array($section, $permissions)
-            || $this->permissions == 'limited_access'
-            ? true
-            : false;
+        if (in_array($section, $permissions) || $this->permissions == 'limited_access') {
+            return true;
+        }
+
+        // Rutas auxiliares GET/AJAX heredadas por módulo para subcuentas existentes
+        $impliedPermissions = [
+            'collections.getCollecionAll' => ['collections.index'],
+            'collections.show'            => ['collections.index'],
+            'collections.inprogress'      => ['collections.index'],
+            'collections.completed'       => ['collections.index'],
+            'collections.edit'            => ['collections.index', 'collections.create'],
+            'clientes.show'               => ['clientes.index'],
+            'clientes.downloadDocs'       => ['clientes.index'],
+            'clientes.unidades'           => ['clientes.index'],
+            'clientes.exportExcel'        => ['clientes.index'],
+            'unidades.show'               => ['unidades.index'],
+            'unidades.fetchUploads'       => ['unidades.index'],
+            'unidades.deleteUploads'      => ['unidades.index', 'unidades.edit'],
+            'unidades.assign'             => ['unidades.index', 'unidades.edit'],
+            'unidades.assignDisp'         => ['unidades.index', 'unidades.edit'],
+            'unidades.assignDevice'       => ['unidades.index', 'unidades.edit'],
+            'unidades.assignSIM'          => ['unidades.index', 'unidades.edit'],
+            'assignements.show'           => ['assignements.index', 'servicios.index'],
+            'assignements.inprogress'     => ['assignements.index', 'servicios.index'],
+            'assignements.performed'      => ['assignements.index', 'servicios.index'],
+            'assignements.assign'         => ['assignements.index', 'servicios.index', 'assignements.edit'],
+            'reportes.index'              => ['reports.index', 'reportes.index'],
+            'reportes.units'              => ['reports.index', 'reportes.index'],
+            'reportes.exportarExcel'      => ['reports.index', 'reportes.index'],
+            'reportes.exportarExcelClients' => ['reports.index', 'reportes.index'],
+            'historial-caja.getElement'   => ['historial-caja.index'],
+            'historial-caja.exportarExcel' => ['historial-caja.index'],
+            'sellers.show'                => ['sellers.index'],
+            'prospects.show'              => ['prospects.index'],
+            'prospects.status'            => ['prospects.index', 'prospects.edit'],
+            'prospects.assign'            => ['prospects.index', 'prospects.edit'],
+            'devices.show'                => ['devices.index'],
+            'simcontrol.show'             => ['simcontrol.index'],
+            'tecnicos.show'               => ['tecnicos.index'],
+        ];
+
+        if (isset($impliedPermissions[$section])) {
+            foreach ($impliedPermissions[$section] as $parentPerm) {
+                if (in_array($parentPerm, $permissions)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
 
@@ -200,6 +246,9 @@ class User extends Authenticatable
                     $permission[] = 'clientes.index';
                     $permission[] = 'clientes.create';
                     $permission[] = 'clientes.edit';
+                    $permission[] = 'clientes.show';
+                    $permission[] = 'clientes.downloadDocs';
+                    $permission[] = 'clientes.unidades';
                     break;
                 case 'unidades':
                     $permission[] = 'unidades.index';
@@ -238,11 +287,17 @@ class User extends Authenticatable
                 case 'collections':
                     $permission[] = 'collections.index';
                     $permission[] = 'collections.create';
+                    $permission[] = 'collections.getCollecionAll';
+                    $permission[] = 'collections.show';
                     break;
                 case 'reports':
                     $permission[] = 'reports.index';
                     $permission[] = 'reports.create';
                     $permission[] = 'reports.edit';
+                    $permission[] = 'reportes.index';
+                    $permission[] = 'reportes.units';
+                    $permission[] = 'reportes.exportarExcel';
+                    $permission[] = 'reportes.exportarExcelClients';
                     break;
                 case 'servicios':
                     $permission[] = 'assignements.index';

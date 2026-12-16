@@ -13,7 +13,12 @@ class Collection extends Model
         'amount',
         'status',
         'paid_at',
-        'notified_at'
+        'notified_at',
+        'alerts_disabled'
+    ];
+
+    protected $casts = [
+        'alerts_disabled' => 'boolean',
     ];
 
     public function cliente()

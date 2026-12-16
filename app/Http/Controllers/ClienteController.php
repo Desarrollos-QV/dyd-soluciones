@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Cliente;
+use App\Exports\ClientesExport;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 use Illuminate\Support\Facades\Auth;
@@ -396,5 +398,11 @@ class ClienteController extends Controller
         $cliente = Cliente::findOrFail($clienteId);
         $unidades = $cliente->unidades()->get();
         return response()->json($unidades);
+    }
+
+    public function exportExcel()
+    {
+        $fileName = 'Lista_Clientes_' . now()->format('d-m-Y_H-i-s') . '.xlsx';
+        return Excel::download(new ClientesExport(), $fileName);
     }
 }

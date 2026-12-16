@@ -16,6 +16,7 @@ use App\Models\Notification;
 use App\Models\Settings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class CollectionsController extends Controller
 {
@@ -106,6 +107,8 @@ class CollectionsController extends Controller
 
         $clientes = Cliente::orderBy('nombre', 'ASC')->get();
         $unidades = Unidades::with('cliente')->orderBy('economico', 'ASC')->get();
+        $settings = Settings::where('user_id', 1)->first() ?? Settings::first();
+        $alertsActive = $settings ? ($settings->mensajes_automaticos === 'si') : false;
 
         return view($this->folder . 'index', compact(
             'data',
@@ -114,7 +117,8 @@ class CollectionsController extends Controller
             'ingresosRegistrados',
             'clientesMorosos',
             'clientes',
-            'unidades'
+            'unidades',
+            'alertsActive'
         ));
     }
 
@@ -406,6 +410,99 @@ class CollectionsController extends Controller
                 'message' => 'Error al enviar la notificación: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Activar o desactivar alertas automáticas de manera general
+     */
+    public function toggleGlobalAlerts(Request $request)
+    {
+        try {
+            $settings = Settings::where('user_id', 1)->first() ?? Settings::first();
+            if (!$settings) {
+                $settings = Settings::create([
+                    'user_id' => 1,
+                    'dias_tolerancia' => 5,
+                    'mensajes_automaticos' => 'no',
+                    'recordatorios' => 'sms',
+                    'mensaje_personalizado' => 'Recordatorio de pago DYD Soluciones',
+                ]);
+            }
+
+            $newState = ($settings->mensajes_automaticos === 'si') ? 'no' : 'si';
+            Settings::query()->update(['mensajes_automaticos' => $newState]);
+
+            if ($newState === 'no') {
+                // Silenciar alertas pendientes en campana de cobranza para detener ciclos
+                Notification::where('type', 'gestion_cobranza')
+                    ->where('is_read', false)
+                    ->update(['is_read' => true]);
+            }
+
+            $alertsActive = ($newState === 'si');
+
+            return response()->json([
+                'ok' => true,
+                'alertsActive' => $alertsActive,
+                'message' => $alertsActive
+                    ? 'Alertas automáticas generales ACTIVADAS.'
+                    : 'Alertas automáticas generales DESACTIVADAS y alertas pendientes silenciadas.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Error al cambiar el estado de las alertas: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Activar o desactivar alertas para un cobro individual
+     */
+    public function toggleRowAlert($id)
+    {
+        try {
+            $collection = Collection::findOrFail($id);
+            $hasCol = Schema::hasColumn('collections', 'alerts_disabled');
+
+            $currentlyDisabled = $hasCol
+                ? (bool) $collection->alerts_disabled
+                : !empty($collection->notified_at);
+
+            $newDisabled = !$currentlyDisabled;
+
+            if ($hasCol) {
+                $collection->update([
+                    'alerts_disabled' => $newDisabled,
+                    'notified_at' => $newDisabled ? ($collection->notified_at ?? Carbon::now()) : null,
+                ]);
+            } else {
+                $collection->update([
+                    'notified_at' => $newDisabled ? Carbon::now() : null,
+                ]);
+            }
+
+            return response()->json([
+                'ok' => true,
+                'alertsDisabled' => $newDisabled,
+                'message' => $newDisabled
+                    ? 'Alerta desactivada para este cobro.'
+                    : 'Alerta reactivada para este cobro.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Error al actualizar la alerta del cobro: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Redirigir vista individual al panel principal de cobranza
+     */
+    public function show($id)
+    {
+        return redirect()->route('collections.index');
     }
 
     /**

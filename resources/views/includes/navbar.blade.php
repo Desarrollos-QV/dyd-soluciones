@@ -22,8 +22,9 @@
                     </div>
                 </a>
                 <div class="dropdown-menu" aria-labelledby="notificationDropdown">
-                    <div class="dropdown-header d-flex align-items-end justify-content-end">
-                       <p class="mb-0 font-weight-medium">Listado de Notificaciones</p>
+                    <div class="dropdown-header d-flex align-items-center justify-content-between">
+                       <p class="mb-0 font-weight-medium">Notificaciones</p>
+                       <a href="javascript:;" id="markAllNotificationsRead" class="text-primary small">Limpiar / Silenciar</a>
                     </div>
                     <div class="dropdown-body inner-body-card-notify"> 
                         {{-- AJAX NOTIFICATIONS --}} 

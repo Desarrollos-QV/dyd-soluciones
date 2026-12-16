@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\Gasto;
 use App\Models\HistorialCaja;
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -14,6 +15,7 @@ class HistorialCajaController extends Controller
      */
     public function index(Request $request)
     {
+        Gasto::syncRecurringExpenses();
         $query = HistorialCaja::query();
 
         // Filtros por fechas o tipo
@@ -29,7 +31,7 @@ class HistorialCajaController extends Controller
         $totalEgresos = (clone $query)->where('tipo', 'egreso')->sum('monto');
         $totalBalance = $totalIngresos - $totalEgresos;
 
-        $historial = $query->orderByDesc('fecha')->paginate(20);
+        $historial = $query->orderByDesc('fecha')->orderByDesc('id')->paginate(20);
         $tecnicos = User::whereRole('tecnico')->whereIsActive('1')->get();
 
         $listPerms = ['gastos.index','gastos.create','gastos.edit','historial-caja.index','historial-caja.create','collections.index','collections.create'];

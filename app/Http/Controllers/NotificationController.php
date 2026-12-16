@@ -85,4 +85,22 @@ class NotificationController extends Controller
 
         return response()->json(['success' => true]);
     }
+
+    public function markAllRead()
+    {
+        if (Auth::guard('sellers')->check()) {
+            Notification::where('seller_id', Auth::guard('sellers')->id())
+                ->where('is_read', false)
+                ->update(['is_read' => true]);
+        } else if (auth()->check()) {
+            Notification::where('user_id', auth()->id())
+                ->where('is_read', false)
+                ->update(['is_read' => true]);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Todas las notificaciones marcadas como leídas.'
+        ]);
+    }
 }

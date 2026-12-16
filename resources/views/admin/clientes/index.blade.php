@@ -16,6 +16,9 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h4>Lista de Clientes</h4> 
                     <div class="d-flex justify-content-between align-items-center">
+                        <a href="{{ route('clientes.exportExcel') }}" class="btn btn-success btn-sm mr-3">
+                            <i data-feather="download"></i> Exportar Excel
+                        </a>
                         <button class="btn btn-danger btn-sm mr-3" id="delete_selected">
                             <i data-feather="trash-2"></i> Eliminar Selección
                         </button>

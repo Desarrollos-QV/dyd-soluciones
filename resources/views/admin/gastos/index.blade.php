@@ -18,9 +18,9 @@
                 <button class="btn btn-danger btn-sm mr-3" id="delete_selected">
                     <i data-feather="trash-2"></i> Eliminar Selección
                 </button>
-               <!-- <a href="{{ route('gastos.create') }}" class="btn btn-primary btn-sm">
+                <a href="{{ route('gastos.create') }}" class="btn btn-primary btn-sm">
                     <i data-feather="plus"></i> Nuevo Gasto
-                </a>-->
+                </a>
             </div>
         </div>
     </div>
@@ -38,7 +38,8 @@
                                 <th>Autoriza</th>
                                 <th>Monto</th>
                                 <th>Solicita</th>
-                                <th>Motivo</th>
+                                <th>Descripción / Motivo</th>
+                                <th>Recurrencia</th>
                                 <th class="w-100 d-flex justify-content-end align-items-center">Acciones</th>
                             </tr>
                         </thead>
@@ -54,9 +55,41 @@
                                 <td>{{ $gasto->autoriza ? $gasto->autoriza->name : 'Sin autorizacion' }}</td>
                                 <td>${{ number_format($gasto->monto, 2) }}</td>
                                 <td>{{ $gasto->solicita ? $gasto->solicita->name : "Sin Nombre" }}</td>
-                                <td>{{ $gasto->motivo }}</td>
-                                <td class=" d-flex justify-content-end align-items-center">
-                                    <a href="{{ route('gastos.edit', $gasto) }}" class="btn btn-sm btn-warning mr-3">Editar</a>
+                                <td>
+                                    <strong>{{ $gasto->descripcion }}</strong>
+                                    @if($gasto->motivo)
+                                        <br><small class="text-muted">{{ $gasto->motivo }}</small>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if(!empty($gasto->is_recurring))
+                                        <span class="badge bg-info text-white">
+                                            {{ App\Models\Gasto::frequencyLabel($gasto->frecuencia) }}
+                                        </span>
+                                        @if($gasto->recurring_active)
+                                            <span class="badge bg-success text-white">Activa</span>
+                                        @else
+                                            <span class="badge bg-secondary text-white">Pausada</span>
+                                        @endif
+                                        @if($gasto->proxima_fecha)
+                                            <br><small class="text-muted">Próx: {{ \Carbon\Carbon::parse($gasto->proxima_fecha)->format('d/m/Y') }}</small>
+                                        @endif
+                                    @elseif(!empty($gasto->parent_gasto_id))
+                                        <span class="badge bg-light text-dark border">Auto ({{ App\Models\Gasto::frequencyLabel($gasto->frecuencia) }})</span>
+                                    @else
+                                        <span class="text-muted small">Único</span>
+                                    @endif
+                                </td>
+                                <td class="d-flex justify-content-end align-items-center">
+                                    @if(empty($gasto->parent_gasto_id))
+                                        <button type="button"
+                                            class="btn btn-sm {{ !empty($gasto->is_recurring) && $gasto->recurring_active ? 'btn-outline-secondary' : 'btn-outline-info' }} mr-2 btn-toggle-recurring"
+                                            data-id="{{ $gasto->id }}"
+                                            title="{{ !empty($gasto->is_recurring) && $gasto->recurring_active ? 'Pausar recurrencia' : 'Activar como cargo recurrente' }}">
+                                            {{ !empty($gasto->is_recurring) && $gasto->recurring_active ? 'Pausar' : 'Hacer Recurrente' }}
+                                        </button>
+                                    @endif
+                                    <a href="{{ route('gastos.edit', $gasto) }}" class="btn btn-sm btn-warning mr-2">Editar</a>
                                     <form action="{{ route('gastos.destroy', $gasto) }}" method="POST" class="d-inline-block">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este gasto?')">Eliminar</button>
@@ -131,6 +164,33 @@
                     },
                     error: function(xhr) {
                         alertSwwet('Error', 'Ocurrió un error al eliminar los prospectos.');
+                    }
+                });
+            });
+
+            // Pausar / Activar cargo recurrente
+            $(document).on('click', '.btn-toggle-recurring', function() {
+                const id = $(this).data('id');
+                $.ajax({
+                    url: `{{ url('gastos') }}/${id}/toggle-recurring`,
+                    method: 'POST',
+                    data: { _token: '{{ csrf_token() }}' },
+                    success: function(res) {
+                        if (res.ok) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Listo',
+                                text: res.message,
+                                timer: 1600,
+                                showConfirmButton: false
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire('Error', res.message || 'No se pudo actualizar.', 'error');
+                        }
+                    },
+                    error: function(xhr) {
+                        const msg = xhr.responseJSON?.message || 'Error al actualizar recurrencia.';
+                        Swal.fire('Error', msg, 'error');
                     }
                 });
             });

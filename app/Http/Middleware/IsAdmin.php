@@ -49,7 +49,13 @@ class IsAdmin
                 $request->route()->getName() != 'home' && // Si la ruta es diferente del Dashboard
                 !$this->auth->user()->hasPermission($request->route()->getName()) && // Si el permiso no esta autorizado
                 $request->isMethod('get')) { // Validamos si tiene permiso para ver la seccion inicial
-                return response()->view('admin.unauthorized'); // Denegamos el acceso
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'No tienes permiso para acceder a esta sección.'
+                    ], 403);
+                }
+                return response()->view('admin.unauthorized', [], 403); // Denegamos el acceso
             }else { // Brindamos acceso
                 return $next($request);
             }

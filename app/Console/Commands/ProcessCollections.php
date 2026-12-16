@@ -102,10 +102,11 @@ class ProcessCollections extends Command
             
                 Log::info('Dias faltantes para esta alerta: '. $days);
 
-                // Verificamos si ya notificamos sobre este cobro
-                if (empty($collection->notified_at)) {
-                    // Verificamos si estan activas las notificaciones autmaticas
-                    if($settings->mensajes_automaticos == 'si'){
+                // Verificamos si ya notificamos sobre este cobro o si tiene las alertas desactivadas
+                $rowAlertsDisabled = !empty($collection->alerts_disabled);
+                if (empty($collection->notified_at) && !$rowAlertsDisabled) {
+                    // Verificamos si estan activas las notificaciones automaticas globales
+                    if ($settings->mensajes_automaticos == 'si') {
                         try {
                             // Notificamos al Usuario
                             if($settings->recordatorios == 'sms'){
@@ -144,27 +145,25 @@ class ProcessCollections extends Command
                         } catch (\Exception $e) {
                             Log::error("Error al notificar al cliente {$unidad->cliente_id}: " . $e->getMessage());
                         }
-                    }
 
-                    try {
-                        // Notificamos al Administrador
-                        $this->notifyUser(
-                            1, // SuperAdmin
-                            'gestion_cobranza',
-                            'Gestión de cobranza',
-                            "La mensualidad del cliente {$unidad->cliente->nombre} esta por vencer.",
-                            json_encode(["unidad" => $unidad->id]),
-                            route('collections.index'), // Redireccionamos a caja
-                            now()->addDays(7)
-                        );
-                    } catch (\Exception $e) {
-                        Log::error("Error al notificar al administrador: " . $e->getMessage());
+                        try {
+                            // Notificamos al Administrador solo si las alertas automaticas estan activas
+                            $this->notifyUser(
+                                1, // SuperAdmin
+                                'gestion_cobranza',
+                                'Gestión de cobranza',
+                                "La mensualidad del cliente {$unidad->cliente->nombre} esta por vencer.",
+                                json_encode(["unidad" => $unidad->id]),
+                                route('collections.index'), // Redireccionamos a caja
+                                now()->addDays(7)
+                            );
+                        } catch (\Exception $e) {
+                            Log::error("Error al notificar al administrador: " . $e->getMessage());
+                        }
+
+                        // Marcamos la colección como notificada para evitar bucles
+                        $collection->update(['notified_at' => now()]);
                     }
-                    
-                    // Marcamos la colección como notificada. 
-                    // Esto evita que vuelva a intentar enviarse repetidas veces en caso de error, 
-                    // previniendo envíos múltiples y bucles infinitos en ejecuciones del cron.
-                    $collection->update(['notified_at' => now()]);
                 }
 
                 Log::info("✔ Unidad #{$unidad->id} | Cliente #{$unidad->cliente_id} | {$estatus}");
