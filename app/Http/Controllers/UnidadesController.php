@@ -121,8 +121,14 @@ class UnidadesController extends Controller
             'devices_id'            => 'required|string',
         ]);
 
+        if ($duplicateResponse = $this->checkDuplicateUnidad($request->economico, $request->placa, $request->cliente_id)) {
+            return $duplicateResponse;
+        }
+
         try {
             $data = $request->all();
+            $data['economico'] = trim((string) $data['economico']);
+            $data['placa'] = trim((string) $data['placa']);
 
             $data['credenciales'] = json_encode([
                 'user' => $request->credenciales_user,
@@ -293,8 +299,14 @@ class UnidadesController extends Controller
             'devices_id'            => 'required|string',
         ]);
 
+        if ($duplicateResponse = $this->checkDuplicateUnidad($request->economico, $request->placa, $request->cliente_id, $unidade->id)) {
+            return $duplicateResponse;
+        }
+
         try {
             $data = $request->all();
+            $data['economico'] = trim((string) $data['economico']);
+            $data['placa'] = trim((string) $data['placa']);
 
             $data['credenciales'] = json_encode([
                 'user' => $request->credenciales_user,
@@ -659,5 +671,48 @@ class UnidadesController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', 'Error al importar: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Valida que no exista otra unidad con la misma placa o el mismo económico para el cliente.
+     */
+    private function checkDuplicateUnidad(?string $economico, ?string $placa, $clienteId, ?int $ignoreId = null)
+    {
+        $economicoNorm = trim((string) $economico);
+        $placaNorm = trim((string) $placa);
+        $errors = [];
+
+        if ($placaNorm !== '' && !in_array(mb_strtoupper($placaNorm, 'UTF-8'), ['S/P', 'SIN PLACA', 'N/A', 'NA'], true)) {
+            $existingPlaca = Unidades::with('cliente')
+                ->whereRaw('UPPER(TRIM(placa)) = ?', [mb_strtoupper($placaNorm, 'UTF-8')])
+                ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+                ->first();
+
+            if ($existingPlaca) {
+                $clienteNombre = $existingPlaca->cliente ? $existingPlaca->cliente->nombre : 'Sin asignar';
+                $errors['placa'][] = "La placa \"{$placaNorm}\" ya está registrada en la unidad #{$existingPlaca->id} (Económico: {$existingPlaca->economico}, Cliente: {$clienteNombre}).";
+            }
+        }
+
+        if ($economicoNorm !== '' && !empty($clienteId)) {
+            $existingEconomico = Unidades::where('cliente_id', $clienteId)
+                ->whereRaw('UPPER(TRIM(economico)) = ?', [mb_strtoupper($economicoNorm, 'UTF-8')])
+                ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+                ->first();
+
+            if ($existingEconomico) {
+                $errors['economico'][] = "El número económico \"{$economicoNorm}\" ya está registrado para este cliente (Unidad #{$existingEconomico->id}, Placa: {$existingEconomico->placa}).";
+            }
+        }
+
+        if (!empty($errors)) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Ya existe una unidad registrada con estos datos.',
+                'errors' => $errors,
+            ], 422);
+        }
+
+        return null;
     }
 }

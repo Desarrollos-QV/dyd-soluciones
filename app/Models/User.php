@@ -169,7 +169,7 @@ class User extends Authenticatable
             'collections.edit'            => ['collections.index', 'collections.create'],
             'clientes.show'               => ['clientes.index'],
             'clientes.downloadDocs'       => ['clientes.index'],
-            'clientes.unidades'           => ['clientes.index'],
+            'clientes.unidades'           => ['clientes.index', 'assignements.index', 'assignements.create', 'assignements.edit', 'servicios.index'],
             'clientes.exportExcel'        => ['clientes.index'],
             'unidades.show'               => ['unidades.index'],
             'unidades.fetchUploads'       => ['unidades.index'],

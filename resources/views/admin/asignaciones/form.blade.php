@@ -56,9 +56,32 @@
                             return;
                         }
 
-                        fetch(`{{ url('clientes') }}/${clienteId}/unidades`)
-                            .then(response => response.json())
+                        fetch(`{{ url('clientes') }}/${clienteId}/unidades`, {
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
+                            .then(async response => {
+                                const contentType = response.headers.get('content-type') || '';
+                                if (!response.ok || !contentType.includes('application/json')) {
+                                    let msg = `Error ${response.status} al consultar las unidades del cliente.`;
+                                    if (contentType.includes('application/json')) {
+                                        const errData = await response.json().catch(() => null);
+                                        if (errData && errData.message) msg = errData.message;
+                                    } else if (response.status === 403) {
+                                        msg = 'No tienes permiso para consultar las unidades de este cliente.';
+                                    } else if (response.status === 200) {
+                                        msg = 'El servidor devolvió una respuesta inválida (sin permisos o sesión expirada).';
+                                    }
+                                    throw new Error(msg);
+                                }
+                                return response.json();
+                            })
                             .then(unidades => {
+                                if (!Array.isArray(unidades)) {
+                                    throw new Error('Formato inesperado al cargar las unidades.');
+                                }
                                 $select.empty();
                                 if (unidades.length > 0) {
                                     unidades.forEach(unidad => {
@@ -73,6 +96,13 @@
                             .catch(error => {
                                 console.error('Error fetching unidades:', error);
                                 $select.prop('disabled', false).trigger('change');
+                                if (typeof Swal !== 'undefined') {
+                                    Swal.fire({
+                                        icon: 'warning',
+                                        title: 'No se pudieron cargar las unidades',
+                                        text: error.message || 'Ocurrió un error al consultar las unidades del cliente.'
+                                    });
+                                }
                             });
                     }
 
@@ -473,7 +503,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     body: JSON.stringify(payload)
                 });
 
-                const data = await response.json();
+                const contentType = response.headers.get('content-type') || '';
+                const data = contentType.includes('application/json')
+                    ? await response.json()
+                    : { ok: false, message: `El servidor devolvió un error inesperado (código ${response.status}).` };
                 
                 if (response.ok && data.ok) {
                     Swal.fire({ icon: 'success', title: 'Éxito', text: 'Unidad creada correctamente', timer: 1500, showConfirmButton: false });
@@ -498,11 +531,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     $('#modalAddUnidad').modal('hide');
                 } else {
-                    let msg = data.message || 'Error al guardar la unidad.';
+                    const escapeHtml = (str) => String(str)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                    let errorHtml = escapeHtml(data.message || 'Error al guardar la unidad.');
                     if (data.errors) {
-                        msg = Object.values(data.errors).flat().join('\n');
+                        const items = Object.values(data.errors).flat().map(err => `<li>${escapeHtml(err)}</li>`).join('');
+                        errorHtml += `<ul class="text-left mt-2" style="text-align: left;">${items}</ul>`;
                     }
-                    Swal.fire({ icon: 'error', title: 'Error de validación', text: msg });
+                    Swal.fire({ icon: 'error', title: 'Error de validación', html: errorHtml });
                 }
             } catch (error) {
                 console.error(error);
