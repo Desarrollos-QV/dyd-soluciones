@@ -136,6 +136,8 @@ class HistorialCajaController extends Controller
      */
     public function exportarExcel(Request $request)
     {
+        Gasto::syncRecurringExpenses();
+
         $fechaInicio = $request->get('fecha_inicio');
         $fechaFin = $request->get('fecha_fin');
         $tipo = $request->get('tipo');
